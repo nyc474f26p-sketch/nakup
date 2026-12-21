@@ -364,6 +364,11 @@ $("#addForm").addEventListener("submit", e => {
 $("#clearDone").onclick = () => items.filter(i => i.done).forEach(i => api.remove(i.id));
 
 // ===== 7) START =====
+// Offline režim a rychlé spuštění z ikony (soubor sw.js)
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+window.addEventListener("offline", () => hint("Jsi offline – změny se uloží a odešlou, až bude signál."));
+window.addEventListener("online", () => hint("Zase online – seznam se synchronizuje."));
+
 function showApp() {
   $("#login").hidden = true; $("#app").hidden = false;
   api.start((its, map) => { items = its; mapping = map; render(); });
