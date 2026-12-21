@@ -36,21 +36,30 @@
   }
   button { border: 0; border-radius: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); }
   button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
-  #mic.listening { background: #c62828; color: #fff; border-color: #c62828; }
   #hint { min-height: 1.3em; font-size: 14px; color: var(--muted); margin: 4px 2px 12px; }
   section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
   section h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 0; padding: 12px 14px; border-bottom: 1px solid var(--line); }
   .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
   .count { margin-left: auto; font-weight: 400; color: var(--muted); font-size: 14px; }
   ul { list-style: none; margin: 0; padding: 0; }
-  li { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--line); }
+  li { display: flex; align-items: center; gap: 6px; padding: 8px 4px 8px 12px; border-bottom: 1px solid var(--line); }
   li:last-child { border-bottom: 0; }
   .check { width: 28px; height: 28px; padding: 0; border-radius: 50%; flex: none; border: 2px solid var(--muted); background: transparent; }
   li.done .check { background: var(--accent); border-color: var(--accent); }
   li.done .check::after { content: "✓"; color: #fff; font-size: 16px; }
-  .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .stepper { flex: none; display: flex; align-items: center; gap: 2px; }
+  .step { width: 30px; height: 34px; padding: 0; border-radius: 8px; font-size: 20px; line-height: 1; font-weight: 600;
+          background: var(--bg); border: 1px solid var(--line); color: var(--text); }
+  .namepick { position: relative; flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; }
+  .namepick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; max-width: none; }
+  input.qty { flex: none; width: 60px; padding: 6px 1px; letter-spacing: -0.3px; border-radius: 8px; font-size: 16px; font-weight: 600; text-align: center;
+         background: var(--bg); border: 1px solid var(--line); color: var(--text); }
+  input.qty::placeholder { font-weight: 400; color: var(--muted); }
+  input.qty:placeholder-shown { border-style: dashed; }
+  li.done .qty { color: var(--muted); }
+  .name { flex: 1; min-width: 0; overflow-wrap: break-word; }
   li.done .name { text-decoration: line-through; color: var(--muted); }
-  select.store { max-width: 118px; font-size: 13px; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
+  select.store { max-width: 92px; font-size: 13px; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
   .del { padding: 4px 8px; border: 0; background: transparent; color: var(--muted); font-size: 20px; }
   .empty { text-align: center; color: var(--muted); padding: 40px 0; }
   footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
@@ -76,8 +85,7 @@
 <main id="app" hidden>
   <header><h1>Nákup</h1><span id="mode"></span></header>
   <form id="addForm" autocomplete="off">
-    <input type="text" id="newItem" placeholder="mléko, šampon a paralen" enterkeyhint="done">
-    <button type="button" id="mic" aria-label="Mluvit">🎤</button>
+    <input type="text" id="newItem" placeholder="Napiš nebo nadiktuj 🎤 z klávesnice" enterkeyhint="done">
     <button type="submit" class="primary">Přidat</button>
   </form>
   <div id="hint"></div>
@@ -108,6 +116,7 @@ const STORES = [
   { id: "dm",        name: "DM",            color: "#c8007a" },
   { id: "drmax",     name: "Dr.Max",        color: "#00965e" },
   { id: "decathlon", name: "Decathlon",     color: "#0082c3" },
+  { id: "dracik",    name: "Dráčik",        color: "#f39200" },
   { id: "ostatni",   name: "Ostatní",       color: "#8a8a80" }
 ];
 
@@ -118,25 +127,30 @@ const KEYWORDS = {
           "naplast","obvaz","teplomer","dezinfek","mast ","tehotensky test","antigen"],
   dm: ["sampon","kondicioner","zubni pasta","pasta na zuby","kartacek","zubni nit","ustni voda","deodorant","deo ","antiperspir",
        "sprchov","mydlo","tekute mydlo","plen","vlhcene ubrousky","odlicov","krem","pletov","make-up","makeup","rasenk","rtenk",
-       "lak na nehty","odlakovac","holic","holitk","ziletk","vatov","tampon","vlozk","gel na vlasy","barva na vlasy","lak na vlasy",
+       "lak na nehty","odlakovac","holic","holitk","ziletk","vatov","tampon","vlozk","vlozek","gel na vlasy","barva na vlasy","lak na vlasy",
        "opalovac","kapesnik","prasek na prani","gel na prani","avivaz","mycka tablet","tablety do mycky","cistic","jar ","prostredek na nadobi"],
   decathlon: ["tenisk","bezeck","tretr","kopack","dres","micek","mic ","mic$","raket","duse","helma","prilba","cinka","cinky","kettlebell",
               "karimat","spacak","stan ","stan$","plavk","bryle na plavani","termopradl","chranic","stulpn","kimono","boxersk",
               "svihadl","podlozka na jog","joga podlozk","sportovni lahev","lahev na kolo","cyklo","lyz","brusl"],
-  potraviny: ["mlek","mleko","chleb","rohlik","housk","pecivo","maslo","syr","jogurt","tvaroh","smetan","vejce","vajec","vajic",
+  dracik: ["hrack","hracic","lego","duplo","playmobil","barbie","panenk","plysak","plysov","puzzl","stavebnic",
+           "autick","angelin","vlacek","vlacky","dinosaur","spolecensk hr","deskov hr","karetni hr","pexes","omalovank",
+           "plastelin","modelin","bublifuk","kocark pro panenk","hot wheels","paw patrol","tlapkov","peppa","kinder vajic"],
+  potraviny: ["mlek","mleko","chleb","rohlik","housk","housek","pecivo","maslo","syr","jogurt","tvaroh","smetan","vejce","vajec","vajic",
               "sunk","salam","parky","parek","maso","kure","kurec","vepr","hovez","mlete","ryb","losos","tunak",
               "ryze","ryz","testovin","spaget","mouk","cukr","sul","olej","ocet","kava","caj","kakao","med ",
-              "jablk","banan","pomeranc","mandarin","citron","hrozn","jahod","rajc","okurk","paprik","brambor","cibul","cesnek",
-              "mrkev","salat","zelenin","ovoce","avokad","brokolic","zeli","pivo","vino","voda","dzus","limonad","mineralk",
-              "chips","cokolad","susenk","musli","vlock","kecup","horcic","majonez","pizza","zmrzlin","toaletni papir","papirove ubrousky",
+              "jablk","jablek","banan","pomeranc","mandarin","citron","hrozn","jahod","rajc","okurk","okurek","paprik","brambor","cibul","cesnek",
+              "mrkev","mrkv","salat","zelenin","ovoce","avokad","brokolic","zeli","pivo","vino","voda","dzus","limonad","mineralk",
+              "chips","cokolad","susenk","susen","musli","vlock","kecup","horcic","majonez","pizza","zmrzlin","toaletni papir","papirove ubrousky",
               "kuchynske uterky","alobal","pecici papir","sacky"]
 };
-const STORE_ORDER_FOR_GUESS = ["drmax", "dm", "decathlon", "potraviny"];
+const STORE_ORDER_FOR_GUESS = ["drmax", "dm", "dracik", "decathlon", "potraviny"];
 
 // ===== 3) POMOCNÉ FUNKCE =====
 const $ = s => document.querySelector(s);
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.!?]+$/g, "").replace(/\s+/g, " ").trim();
 const itemKey = name => norm(name).replace(/^\d+\s*(ks|x|kg|g|l)?\s*/, "").replace(/\//g, "_");
+// Pro kontrolu duplicit: „rohlíky“ = „rohlíků“ = „rohlík“ (useknutí koncovky)
+const sameKey = name => itemKey(name).split(" ").map(w => w.length > 3 ? w.replace(/(ech|ich|ami|ove|ovi|um|u|y|i|e|a|o)$/, "") : w).join(" ");
 const escRe = s => s.replace(/[.*+?^{}()|[\]\\]/g, "\\$&");
 const storeById = id => STORES.find(s => s.id === id) || STORES[STORES.length - 1];
 
@@ -153,8 +167,43 @@ function guessStore(name, mapping) {
   return "ostatni";
 }
 
+// Množství: „3 rohlíky“, „rohlíky 3“, „10 ks rohlíků“, „3x jogurt“, „mléko 2 l“, „tři rohlíky“, „1,5 kg mouky“
+const NUM_WORDS = { jeden:1, jedna:1, jedno:1, dva:2, dve:2, tri:3, ctyri:4, pet:5, sest:6, sedm:7, osm:8, devet:9, deset:10,
+                    jedenact:11, dvanact:12, patnact:15, dvacet:20, tricet:30 };
+const UNIT_RE = "(kusů|kusu|kusy|kus|ks|x|×|kilogramů|kilogramu|kilogramy|kilo|kila|kg|dkg|deka|g|litrů|litru|litry|litr|l|balení|baleni|bal)";
+const UNIT_MAP = u => {
+  u = norm(u || "");
+  if (!u || /^(kus|ks|x|×)/.test(u)) return "ks";
+  if (/^(kil|kg)/.test(u)) return "kg";
+  if (/^(dkg|deka)/.test(u)) return "dkg";
+  if (u === "g") return "g";
+  if (/^(litr|l$)/.test(u)) return "l";
+  return "bal";
+};
+const fmtQty = (n, u) => n + (u ? " " + u : "");
+function parseQty(raw) {
+  const s = raw.trim();
+  const N = "(\\d+(?:[.,]\\d+)?)";
+  let m = s.match(new RegExp("^" + N + "\\s*" + UNIT_RE + "?\\.?\\s+(.+)$", "i"));       // 3 ks rohlíků / 3x rohlíky
+  if (m) return { qty: fmtQty(m[1].replace(".", ","), m[2] && UNIT_MAP(m[2])), name: m[3] };
+  m = s.match(new RegExp("^(.+?)\\s+" + N + "\\s*" + UNIT_RE + "?\\.?$", "i"));          // rohlíky 3 / mléko 2 l
+  if (m) return { qty: fmtQty(m[2].replace(".", ","), m[3] && UNIT_MAP(m[3])), name: m[1] };
+  m = s.match(/^(\S+)\s+(.+)$/);                                                           // tři rohlíky
+  if (m && NUM_WORDS[norm(m[1])]) return { qty: String(NUM_WORDS[norm(m[1])]), name: m[2] };
+  return { qty: "", name: s };
+}
+
+// + / − : „12“ → „13“, „1,5 kg“ → „2,5 kg“, prázdné + → „1“, „1“ − → prázdné
+function stepQty(qty, d) {
+  const m = (qty || "").match(/^(\d+(?:,\d+)?)\s*(.*)$/);
+  if (!m) return d > 0 ? "1" : (qty || "");
+  const n = Math.round((parseFloat(m[1].replace(",", ".")) + d) * 100) / 100;
+  if (n <= 0) return "";
+  return String(n).replace(".", ",") + (m[2] ? " " + m[2] : "");
+}
+
 function splitItems(text) {
-  return text.split(/,|;|\n|\s+a\s+|\s+a$/i)
+  return text.split(/,(?!\d)|;|\n|\s+a\s+|\s+a$/i)
     .map(s => s.replace(/[.!?]+$/g, "").trim())
     .filter(Boolean)
     .map(s => s.charAt(0).toUpperCase() + s.slice(1));
@@ -187,7 +236,8 @@ async function firebaseApi() {
   const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
   const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
   const app = initializeApp(firebaseConfig);
-  const auth = A.getAuth(app);
+  // Přihlášení se ukládá trvale v zařízení (IndexedDB, záložně localStorage) – odhlásí jen tlačítko Odhlásit.
+  const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] });
   const db = F.initializeFirestore(app, { localCache: F.persistentLocalCache() });
   let unsub = [];
   return {
@@ -211,6 +261,12 @@ async function firebaseApi() {
 
 // ===== 5) VYKRESLENÍ =====
 function render() {
+  const f = document.activeElement;
+  const keep = f && f.classList.contains("qty") ? { id: f.dataset.id, v: f.value } : null;
+  _render();
+  if (keep) { const el = document.querySelector(`input.qty[data-id="${keep.id}"]`); if (el) { el.value = keep.v; el.focus(); } }
+}
+function _render() {
   const lists = $("#lists");
   lists.innerHTML = "";
   let any = false;
@@ -230,6 +286,22 @@ function render() {
       const li = document.createElement("li"); if (it.done) li.className = "done";
       const chk = document.createElement("button"); chk.className = "check"; chk.setAttribute("aria-label", "Koupeno");
       chk.onclick = () => api.update(it.id, { done: !it.done });
+      // Políčko s počtem – přímo se do něj píše (např. 10, 2 kg, 1,5 l)
+      const q = document.createElement("input"); q.type = "text"; q.className = "qty"; q.dataset.id = it.id;
+      q.value = it.qty || ""; q.placeholder = "ks"; q.setAttribute("aria-label", "Množství");
+      q.inputMode = "decimal"; q.enterKeyHint = "done"; q.autocomplete = "off";
+      q.onkeydown = e => { if (e.key === "Enter") q.blur(); };
+      q.onchange = () => {
+        const t = q.value.trim();
+        const p = t ? parseQty(t + " x_") : null;                     // znovu použije parser jednotek
+        const qty = t ? (p.qty || t) : "";
+        if (qty !== (it.qty || "")) api.update(it.id, { qty });
+      };
+      const minus = document.createElement("button"); minus.className = "step"; minus.textContent = "−"; minus.setAttribute("aria-label", "Ubrat");
+      const plus = document.createElement("button"); plus.className = "step"; plus.textContent = "+"; plus.setAttribute("aria-label", "Přidat kus");
+      minus.onclick = () => api.update(it.id, { qty: stepQty(it.qty, -1) });
+      plus.onclick = () => api.update(it.id, { qty: stepQty(it.qty, +1) });
+      const stepper = document.createElement("span"); stepper.className = "stepper"; stepper.append(minus, q, plus);
       const nm = document.createElement("span"); nm.className = "name"; nm.textContent = it.name;
       const sel = document.createElement("select"); sel.className = "store";
       for (const o of STORES) { const op = new Option(o.name, o.id, false, o.id === (it.store || "ostatni")); sel.add(op); }
@@ -240,7 +312,11 @@ function render() {
       };
       const del = document.createElement("button"); del.className = "del"; del.textContent = "×"; del.setAttribute("aria-label", "Smazat");
       del.onclick = () => api.remove(it.id);
-      li.append(chk, nm, sel, del);
+      // Obchod se mění klepnutím na název položky
+      const pick = document.createElement("label"); pick.className = "namepick";
+      sel.setAttribute("aria-label", "Obchod pro " + it.name);
+      pick.append(nm, sel);
+      li.append(chk, pick, stepper, del);
       ul.append(li);
     }
     sec.append(h, ul);
@@ -260,15 +336,23 @@ function hint(text) {
 function addText(text) {
   const parts = splitItems(text);
   if (!parts.length) return;
-  const added = [], skipped = [];
-  for (const name of parts) {
-    const key = itemKey(name);
-    if (items.some(i => !i.done && itemKey(i.name) === key)) { skipped.push(name); continue; }
+  const added = [], skipped = [], changed = [];
+  for (const part of parts) {
+    const { qty, name: rawName } = parseQty(part);
+    const name = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+    const existing = items.find(i => !i.done && sameKey(i.name) === sameKey(name));
+    if (existing) {
+      if (qty && qty !== existing.qty) { api.update(existing.id, { qty }); changed.push(`${existing.name} ${qty}`); }
+      else skipped.push(name);
+      continue;
+    }
     const store = guessStore(name, mapping);
-    api.add({ name, store, done: false, createdAt: Date.now(), by: currentUser });
-    added.push(`${name} → ${storeById(store).name}`);
+    api.add({ name, qty, store, done: false, createdAt: Date.now(), by: currentUser });
+    added.push(`${qty ? qty + " " : ""}${name} → ${storeById(store).name}`);
   }
-  hint([added.length ? "Přidáno: " + added.join(", ") : "", skipped.length ? "Už je na seznamu: " + skipped.join(", ") : ""].filter(Boolean).join(" · "));
+  hint([added.length ? "Přidáno: " + added.join(", ") : "",
+        changed.length ? "Změněno množství: " + changed.join(", ") : "",
+        skipped.length ? "Už je na seznamu: " + skipped.join(", ") : ""].filter(Boolean).join(" · "));
 }
 
 $("#addForm").addEventListener("submit", e => {
@@ -278,19 +362,6 @@ $("#addForm").addEventListener("submit", e => {
 });
 
 $("#clearDone").onclick = () => items.filter(i => i.done).forEach(i => api.remove(i.id));
-
-// Mikrofon: když prohlížeč umí rozpoznávání řeči, použije ho; jinak poradí diktování z klávesnice.
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-$("#mic").onclick = () => {
-  if (!SR) { $("#newItem").focus(); hint("Použij mikrofon na klávesnici iPhonu (vpravo dole) a nadiktuj položky."); return; }
-  const rec = new SR();
-  rec.lang = "cs-CZ"; rec.interimResults = false; rec.maxAlternatives = 1;
-  $("#mic").classList.add("listening"); hint("Poslouchám…");
-  rec.onresult = e => addText(e.results[0][0].transcript);
-  rec.onerror = () => { $("#newItem").focus(); hint("Mikrofon nefunguje – použij diktování na klávesnici iPhonu."); };
-  rec.onend = () => $("#mic").classList.remove("listening");
-  rec.start();
-};
 
 // ===== 7) START =====
 function showApp() {
@@ -316,7 +387,7 @@ if (DEMO) {
     try { await A.signInWithEmailAndPassword(auth, $("#email").value.trim(), $("#password").value); }
     catch (err) { $("#loginErr").textContent = "Přihlášení se nepovedlo – zkontroluj e-mail a heslo."; }
   });
-  $("#logout").onclick = () => A.signOut(auth);
+  $("#logout").onclick = () => { if (confirm("Opravdu se odhlásit?")) A.signOut(auth); };
 }
 </script>
 </body>
